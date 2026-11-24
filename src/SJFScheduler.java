@@ -45,25 +45,26 @@ public class SJFScheduler implements Scheduler{
             pick.setFirstRunTime(time);//record first run;
             pick.decrementRemainingTime(1);
             if(pick.isFinished()){
-                pick.setRemainingTime(time+1);
+                pick.setRemainingTime(0);
+                pick.setFinishTime(time + 1);
             }
             System.out.println(time + " | " + pick.getPid() + " | " + pick.getRemainingTime());
             prev = pick;
             time++;
         }
-        double aveWaitingTime = 0, aveTurnaroundTime=0,avgRemainingTime=0;
-        for(Process p:processes){
-            avgRemainingTime+= p.getRemainingTime();
+        double aveWaitingTime = 0, aveTurnaroundTime = 0, aveResponse = 0;
+        for (Process p : processes) {
             aveWaitingTime+=p.getWaitingTime();
-            aveTurnaroundTime+=p.getWaitingTime();
+            aveTurnaroundTime+=p.getTurnaroundTime();
+            aveResponse+=p.getResponseTime();
         }
-        int n=processes.size();
-        avgRemainingTime/=n;
+        int n = processes.size();
         aveWaitingTime/=n;
         aveTurnaroundTime/=n;
+        aveResponse/=n;
         printTable(processes);
         printAverages(processes);
-        return new Result(processes, aveTurnaroundTime, aveWaitingTime, avgRemainingTime, totalCs);
+        return new Result(processes, aveTurnaroundTime, aveWaitingTime, aveResponse, totalCs);
 
 
     }

@@ -8,6 +8,8 @@ public class Process {
     private int finishTime = -1;
     private int firstRunTime = -1;
     public  int tier2EntryTime = -1;
+    public int tier = 1;
+    public int waitedInTier2 = 0;
 
 
     public Process(String pid, int arrivalTime, int burstTime, int priority) {
@@ -78,7 +80,7 @@ public class Process {
     }
 
     public boolean isFinished() {
-        return remainingTime>0;
+        return remainingTime<=0;
     }
 
     public String traceFormat() {
