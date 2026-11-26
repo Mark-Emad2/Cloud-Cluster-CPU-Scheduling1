@@ -21,16 +21,16 @@ public class Main {
                     runSJF(enterProcesses(), "Manual input");
                     break;
                 case 3:
-                    runACS(sampleTc1(), "Test Case 1");
+                    runACS(TestCases.tc1());
                     break;
                 case 4:
-                    runACS(sampleTc2(), "Test Case 2");
+                    runACS(TestCases.tc2());
                     break;
                 case 5:
                     rerunLast();
                     break;
                 case 6:
-                    listBuiltIn();
+                    runOwnCases();
                     break;
                 case 0:
                     running = false;
@@ -68,26 +68,6 @@ public class Main {
         return list;
     }
 
-    private static List<Process> sampleTc1(){
-        List<Process> list = new ArrayList<>();
-        list.add(new Process("P1", 0, 4, 2));
-        list.add(new Process("P2", 1, 7, 3));
-        list.add(new Process("P3", 3, 2, 1));
-        return list;
-    }
-    private static List<Process> sampleTc2(){
-        List<Process> list = new ArrayList<>();
-        list.add(new Process("P1", 0, 5, 4));
-        list.add(new Process("P2", 1, 6, 2));
-        list.add(new Process("P3", 4, 4, 3));
-        return list;
-    }
-    private static void listBuiltIn() {
-        System.out.println("\nBuilt-in test cases:");
-        System.out.println("  TC1: P1(0,4,2)  P2(1,7,3)  P3(3,2,1)");
-        System.out.println("  TC2: P1(0,5,4)  P2(1,6,2)  P3(4,4,3)");
-    }
-
     private static void summarize(String name, Scheduler.Result r, int Quantum, int contextSwitch) {
         System.out.printf("%n── %s summary (Q=%d, CS=%d) ──%n", name, Quantum, contextSwitch);
         System.out.printf("  Avg Turnaround : %.2f%n", r.avgTurnaroundTime);
@@ -103,7 +83,7 @@ public class Main {
         System.out.println("\n>>> Running ACS on " +name+ " (quantom=" + quantum + ", context switch=" + contextSwitch + ")");
         Scheduler.Result r = new ACSScheduler().run(cloneAll(processes), quantum, contextSwitch);
         summarize("ACS", r, quantum, contextSwitch);
-        lastProcesses = processes;
+        lastProcesses = cloneAll(processes);
         lastLabel = name + " [ACS, quantom=" + quantum + ", context switch=" + contextSwitch + "]";
     }
     private static void runSJF(List<Process> processes, String name) {
@@ -112,7 +92,7 @@ public class Main {
         System.out.println("\n>>> Running SJF on " + name + " (context switch=" + contextSwitch + ")");
         Scheduler.Result r = new SJFScheduler().run(cloneAll(processes), 1, contextSwitch);
         summarize("SJF", r, 0, contextSwitch);
-        lastProcesses = processes;
+        lastProcesses = cloneAll(processes);
         lastLabel = name + " [SJF, context switch=" + contextSwitch + "]";
     }
     private static void rerunLast() {
@@ -138,17 +118,70 @@ public class Main {
 
     }
 
+    private static void runOwnCases() {
+        System.out.print("Which own test case? (3-6) or 0 for all: ");
+        int pick = Integer.parseInt(IN.nextLine().trim());
+
+        List<TestCase> toRun = new ArrayList<>();
+        if (pick == 0)      toRun = TestCases.ownCases();
+        else if (pick == 3) toRun.add(TestCases.tc3());
+        else if (pick == 4) toRun.add(TestCases.tc4());
+        else if (pick == 5) toRun.add(TestCases.tc5());
+        else if (pick == 6) toRun.add(TestCases.tc6());
+        else { System.out.println("Invalid."); return; }
+
+        System.out.print("Scheduler [1=ACS, 2=SJF, 3=both]: ");
+        int which = Integer.parseInt(IN.nextLine().trim());
+
+        for (TestCase tc : toRun) {
+            if (which == 1 || which == 3) runACS(tc);
+            if (which == 2 || which == 3) runSJF(tc);
+        }
+    }
+
+    private static void runACS(TestCase tc) {
+        System.out.print("Quantum [" + tc.quantum + "]: ");
+        String qLine = IN.nextLine().trim();
+        int q = qLine.isEmpty() ? tc.quantum : Integer.parseInt(qLine);
+
+        System.out.print("Context switch [" + tc.cs + "]: ");
+        String csLine = IN.nextLine().trim();
+        int cs = csLine.isEmpty() ? tc.cs : Integer.parseInt(csLine);
+
+        System.out.println("\n>>> Running ACS on " + tc.name
+                + " (Q=" + q + ", CS=" + cs + ")");
+        Scheduler.Result r = new ACSScheduler().run(tc.fresh(), q, cs);
+        summarize("ACS", r, q, cs);
+
+        lastProcesses = tc.fresh();
+        lastLabel = tc.name + " [ACS, Q=" + q + ", CS=" + cs + "]";
+    }
+
+    private static void runSJF(TestCase tc) {
+        System.out.print("Context switch [" + tc.cs + "]: ");
+        String csLine = IN.nextLine().trim();
+        int cs = csLine.isEmpty() ? tc.cs : Integer.parseInt(csLine);
+
+        System.out.println("\n>>> Running SJF on " + tc.name
+                + " (Q ignored, CS=" + cs + ")");
+        Scheduler.Result r = new SJFScheduler().run(tc.fresh(), 1, cs);
+        summarize("SJF", r, 0, cs);
+
+        lastProcesses = tc.fresh();
+        lastLabel = tc.name + " [SJF, CS=" + cs + "]";
+    }
+
     private static void printBanner() {
         System.out.println();
         System.out.println("╔══════════════════════════════════════════════════════╗");
-        System.out.println("║   Cloud-Cluster CPU Scheduling Simulator (CS241)     ║");
+        System.out.println("║   CPU El ghalabah (CS241)                            ║");
         System.out.println("╠══════════════════════════════════════════════════════╣");
         System.out.println("║  1) Enter processes + run ACS                        ║");
         System.out.println("║  2) Enter processes + run Preemptive SJF             ║");
         System.out.println("║  3) Run built-in Test Case 1 (ACS)                   ║");
         System.out.println("║  4) Run built-in Test Case 2 (ACS)                   ║");
         System.out.println("║  5) Re-run last dataset with new Q/CS                ║");
-        System.out.println("║  6) Show built-in test cases                         ║");
+        System.out.println("║  6) Run own test cases (TC3–TC6)                     ║");
         System.out.println("║  0) Exit                                             ║");
         System.out.println("╚══════════════════════════════════════════════════════╝");
     }
