@@ -1,8 +1,7 @@
 import java.util.ArrayList;
 import java.util.List;
 
-/* A named test case: the process data plus its own Q and CS. fresh() gives NEW Process objects every call,
-   because the schedulers mutate them (see Scheduler.java) - never reuse a list between two runs. */
+
 public class TestCase {
     public final String name, description;
     public final int quantum, cs;

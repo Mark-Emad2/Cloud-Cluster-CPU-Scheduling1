@@ -10,7 +10,7 @@ public class TracePrinter {
     public void reset() {
         out.setLength(0);
         out.append(String.format("%-5s | %-8s | %s", "Time", "Process", "Tier")).append('\n');
-        out.append("-".repeat(6)).append('+').append("-".repeat(10)).append('+').append("-".repeat(40)).append('\n');
+        out.append("-".repeat(6)).append('+').append("-".repeat(10)).append('+').append("-".repeat(70)).append('\n');
     }
 
     public void row(int time, String label, String tier1, String tier2, String note, List<String> agingNotes) {
