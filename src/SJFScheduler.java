@@ -34,6 +34,7 @@ public class SJFScheduler implements Scheduler{
                 time++;
                 continue;
             }
+            //simulate cs
             if(csCost>0 && prev!=null &&pick!=prev){
                 for (int i = 0; i < csCost; i++) {
                     System.out.println(time + " | CS (" + prev.getPid() + " -> " + pick.getPid() + ") | -");
@@ -41,10 +42,11 @@ public class SJFScheduler implements Scheduler{
                     totalCs++;
                 }
             }
-            pick.setFirstRunTime(time);//record first run;
+            pick.setFirstRunTime(time);//record first run; compute response
             pick.decrementRemainingTime(1);
             if(pick.isFinished()){
                 pick.setRemainingTime(0);
+                // time starts from 0 so +1
                 pick.setFinishTime(time + 1);
             }
             System.out.println(time + " | " + pick.getPid() + " | " + pick.getRemainingTime());
@@ -103,6 +105,7 @@ public class SJFScheduler implements Scheduler{
             turnParts+=p.getTurnaroundTime();
             waitingParts+=p.getWaitingTime();
         }
+        //%n new line %s string %d decimal %f float
         System.out.printf("%nAverage Turnaround Time: (%s)/%d = %.2f time units%n", turnParts, n, turnAroundTime / n);
         System.out.printf("Average Waiting Time: (%s)/%d = %.2f time units%n", waitingParts, n, waitingTime / n);
     }

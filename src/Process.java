@@ -7,7 +7,7 @@ public class Process {
     private int effectivePriority;//for Acs tier 3
     private int finishTime = -1;
     private int firstRunTime = -1;
-    public  int tier2EntryTime = -1;
+    public  int tier2EntryTime = -1;//when demoted how long for aging
     public int tier = 1;
     public int waitedInTier2 = 0;
 
@@ -55,7 +55,7 @@ public class Process {
 
     public void setRemainingTime(int r) {
         this.remainingTime = Math.max(0, r);
-    }
+    }//no negative
 
     public void setEffectivePriority(int effectivePriority) {
         this.effectivePriority = effectivePriority;
